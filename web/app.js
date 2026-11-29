@@ -52,15 +52,15 @@ async function api(path, options) {
 // ---------------------------------------------------------------------------
 
 const CATEGORIES = {
-  analog: ["Analogique (ADC/DAC)", "--c-analog"],
-  af: ["Fonction alternative", "--c-af"],
-  out: ["Sortie GPIO", "--c-out"],
-  in: ["Entrée utilisée", "--c-in"],
-  "in-pull": ["Entrée avec pull", "--c-in-pull"],
-  unused: ["Entrée flottante (reset)", "--c-unused"],
-  off: ["Port sans horloge", "--c-off"],
-  system: ["Système", "--c-system"],
-  power: ["Alimentation", "--c-power"],
+  analog: ["Analog (ADC/DAC)", "--c-analog"],
+  af: ["Alternate function", "--c-af"],
+  out: ["GPIO output", "--c-out"],
+  in: ["Used input", "--c-in"],
+  "in-pull": ["Input with pull", "--c-in-pull"],
+  unused: ["Floating input (reset)", "--c-unused"],
+  off: ["Port clock off", "--c-off"],
+  system: ["System", "--c-system"],
+  power: ["Power", "--c-power"],
 };
 
 function pinCategory(pin) {
@@ -78,9 +78,9 @@ function pinCategory(pin) {
 }
 
 const MODE_NAMES = {
-  analog: "analogique", input_floating: "entrée flottante", input_pullup: "entrée pull-up",
-  input_pulldown: "entrée pull-down", output_pp: "sortie push-pull", output_od: "sortie open-drain",
-  af_pp: "AF push-pull", af_od: "AF open-drain", reserved: "réservé", clock_off: "port sans horloge",
+  analog: "analog", input_floating: "floating input", input_pullup: "input pull-up",
+  input_pulldown: "input pull-down", output_pp: "output push-pull", output_od: "output open-drain",
+  af_pp: "AF push-pull", af_od: "AF open-drain", reserved: "reserved", clock_off: "port clock off",
 };
 
 // "ADC1_IN10 (regular #1)" -> "ADC1_IN10"
@@ -137,7 +137,7 @@ function compareMarks() {
     for (const entry of ui.compare.ref.pins) {
       const ok = checkExpectation(byName[entry.pin], entry.expect);
       if (!ok && entry.optional) continue;
-      marks[entry.pin] = { status: ok ? "ok" : "diff", text: `${entry.label} : attendu ${entry.expect}` };
+      marks[entry.pin] = { status: ok ? "ok" : "diff", text: `${entry.label}: expected ${entry.expect}` };
     }
   } else {
     const other = Object.fromEntries(ui.compare.data.decoded.pins.map((p) => [p.name, p]));
@@ -146,10 +146,10 @@ function compareMarks() {
       const b = other[pin.name];
       if (!b) {
         if (pinCategory(pin) !== "unused" && pinCategory(pin) !== "off") {
-          marks[pin.name] = { status: "diff", text: "broche absente de l'autre boîtier" };
+          marks[pin.name] = { status: "diff", text: "pin absent from the other package" };
         }
       } else if (pinSignature(pin) !== pinSignature(b)) {
-        marks[pin.name] = { status: "diff", text: `autre : ${MODE_NAMES[b.mode]} ${pinRole(b)}` };
+        marks[pin.name] = { status: "diff", text: `other: ${MODE_NAMES[b.mode]} ${pinRole(b)}` };
       }
     }
   }
@@ -170,28 +170,28 @@ function renderCompareResult() {
       const pin = byName[entry.pin];
       const good = checkExpectation(pin, entry.expect);
       if (!entry.optional) { total++; if (good) ok++; }
-      const found = pin ? `${MODE_NAMES[pin.mode] || pin.kind} ${esc(pinRole(pin))}` : "absente";
+      const found = pin ? `${MODE_NAMES[pin.mode] || pin.kind} ${esc(pinRole(pin))}` : "absent";
       const moved = good ? null : findSignal(pins, entry.expect);
       return `<tr class="clickable" data-pin="${esc(entry.pin)}">
         <td>${good ? '<span class="good">✓</span>' : entry.optional ? '<span class="muted">○</span>' : '<span class="bad">✗</span>'}</td>
-        <td>${esc(entry.label)}${entry.optional ? ' <span class="muted">(optionnel)</span>' : ""}</td>
+        <td>${esc(entry.label)}${entry.optional ? ' <span class="muted">(optional)</span>' : ""}</td>
         <td class="mono">${esc(entry.pin)}</td><td class="mono">${esc(entry.expect)}</td>
-        <td>${found}${moved ? `<br><b>→ trouvé sur ${esc(moved)}</b>` : ""}</td></tr>`;
+        <td>${found}${moved ? `<br><b>→ found on ${esc(moved)}</b>` : ""}</td></tr>`;
     }).join("");
-    box.innerHTML = `<h3>Référence : ${esc(ref.name)}</h3>
-      <p class="muted">Source : ${esc(ref.source)}</p>
-      <p><b class="${ok === total ? "good" : "bad"}">${ok} / ${total}</b> broches conformes</p>
-      <table><tr><th></th><th>Rôle</th><th>Broche</th><th>Attendu</th><th>Trouvé</th></tr>${rows}</table>`;
+    box.innerHTML = `<h3>Reference: ${esc(ref.name)}</h3>
+      <p class="muted">Source: ${esc(ref.source)}</p>
+      <p><b class="${ok === total ? "good" : "bad"}">${ok} / ${total}</b> pins match</p>
+      <table><tr><th></th><th>Role</th><th>Pin</th><th>Expected</th><th>Found</th></tr>${rows}</table>`;
   } else {
     const marks = compareMarks();
     const rows = Object.entries(marks).map(([name, m]) => {
       const pin = byName[name];
       return `<tr class="clickable" data-pin="${esc(name)}"><td class="mono">${esc(name)}</td>
-        <td>${esc(MODE_NAMES[pin.mode])} ${esc(pinRole(pin))}</td><td>${esc(m.text.replace(/^autre : /, ""))}</td></tr>`;
+        <td>${esc(MODE_NAMES[pin.mode])} ${esc(pinRole(pin))}</td><td>${esc(m.text.replace(/^other: /, ""))}</td></tr>`;
     }).join("");
-    box.innerHTML = `<h3>Différences avec ${esc(ui.compare.name)}</h3>
-      ${rows ? `<table><tr><th>Broche</th><th>Ici</th><th>Autre</th></tr>${rows}</table>`
-             : '<p class="good">Aucune différence de brochage.</p>'}`;
+    box.innerHTML = `<h3>Differences with ${esc(ui.compare.name)}</h3>
+      ${rows ? `<table><tr><th>Pin</th><th>Here</th><th>Other</th></tr>${rows}</table>`
+             : '<p class="good">No pinout difference.</p>'}`;
   }
   box.querySelectorAll("tr[data-pin]").forEach((tr) => tr.addEventListener("click", () => selectPin(tr.dataset.pin)));
 }
@@ -220,7 +220,7 @@ function renderPackage() {
   const centerLines = [
     [ui.data.meta.package, 22, 700],
     [chipName(chip), 15, 400],
-    [chip.read_protected ? "🔒 lecture protégée (RDP)" : chip.read_protected === false ? "non protégée" : "", 14, 400],
+    [chip.read_protected ? "🔒 read protected (RDP)" : chip.read_protected === false ? "not protected" : "", 14, 400],
     [coreState(chip.core), 14, 400],
   ];
   centerLines.forEach(([text, fs, fw], i) => {
@@ -274,31 +274,31 @@ function renderPackage() {
 }
 
 function chipName(chip) {
-  const families = { 0x412: "STM32F1 basse densité", 0x410: "STM32F1 moyenne densité", 0x414: "STM32F1 haute densité",
-    0x430: "STM32F1 XL", 0x418: "STM32F1 connectivité", 0x420: "STM32F100" };
-  if (chip.dev_id === null) return "ID illisible";
+  const families = { 0x412: "STM32F1 low density", 0x410: "STM32F1 medium density", 0x414: "STM32F1 high density",
+    0x430: "STM32F1 XL", 0x418: "STM32F1 connectivity line", 0x420: "STM32F100" };
+  if (chip.dev_id === null) return "unreadable ID";
   const name = families[chip.dev_id] || `DEV_ID ${hex(chip.dev_id, 3)}`;
-  return chip.flash_kb ? `${name} · ${chip.flash_kb} Ko` : name;
+  return chip.flash_kb ? `${name} · ${chip.flash_kb} KB` : name;
 }
 
 function coreState(core) {
-  if (core.lockup) return "⚠ cœur en lockup";
-  if (core.active_exception === 3) return "⚠ cœur en HardFault";
-  if (core.halted) return "cœur arrêté";
-  if (core.sleeping) return "cœur en sommeil";
-  if (core.active_exception) return `cœur dans ${core.active_exception_name}`;
-  return "cœur en marche";
+  if (core.lockup) return "⚠ core in lockup";
+  if (core.active_exception === 3) return "⚠ core in HardFault";
+  if (core.halted) return "core halted";
+  if (core.sleeping) return "core sleeping";
+  if (core.active_exception) return `core in ${core.active_exception_name}`;
+  return "core running";
 }
 
 function pinTooltip(name) {
   const pin = ui.data.decoded.pins.find((p) => p.name === name);
   if (!pin) return "";
-  if (pin.kind !== "gpio") return `<b>${pin.number} · ${esc(pin.name)}</b><br>${pin.kind === "power" ? "alimentation" : "système"}`;
+  if (pin.kind !== "gpio") return `<b>${pin.number} · ${esc(pin.name)}</b><br>${pin.kind === "power" ? "power" : "system"}`;
   const mark = compareMarks()[name];
   return `<b>${pin.number} · ${esc(pin.name)}</b> ${pin.special ? `<span class="muted">(${esc(pin.special)})</span>` : ""}<br>
     ${esc(MODE_NAMES[pin.mode])}${pin.speed ? `, ${pin.speed}` : ""}<br>
-    ${pin.level !== null && pin.level !== undefined ? `niveau lu : <b>${pin.level}</b>` : ""}
-    ${ui.activity[name] ? `<br>⟳ ${ui.activity[name]} changements observés` : ""}
+    ${pin.level !== null && pin.level !== undefined ? `read level: <b>${pin.level}</b>` : ""}
+    ${ui.activity[name] ? `<br>⟳ ${ui.activity[name]} changes seen` : ""}
     ${(pin.functions || []).map((f) => `<br><span class="tag ${f.active ? "active" : ""}">${esc(f.name)}</span>`).join("")}
     ${mark ? `<br><span class="${mark.status === "ok" ? "good" : "bad"}">${esc(mark.text)}</span>` : ""}`;
 }
@@ -323,7 +323,7 @@ function selectPin(name) {
 function renderPinDetail() {
   const box = $("pin-detail");
   const pin = ui.data.decoded.pins.find((p) => p.name === ui.selectedPin);
-  if (!pin) { box.innerHTML = '<p class="muted">Clique sur une broche pour voir son détail.</p>'; return; }
+  if (!pin) { box.innerHTML = '<p class="muted">Click a pin to see its details.</p>'; return; }
   let other = "";
   if (ui.compare && ui.compare.kind === "snapshot") {
     const b = ui.compare.data.decoded.pins.find((p) => p.name === pin.name);
@@ -331,29 +331,29 @@ function renderPinDetail() {
   }
   if (ui.compare && ui.compare.kind === "reference") {
     const entry = ui.compare.ref.pins.find((e) => e.pin === pin.name);
-    if (entry) other = `<dt>Référence</dt><dd>${esc(entry.label)} (${esc(entry.expect)})</dd>`;
+    if (entry) other = `<dt>Reference</dt><dd>${esc(entry.label)} (${esc(entry.expect)})</dd>`;
   }
-  box.innerHTML = `<h3>Broche ${pin.number} · ${esc(pin.name)}</h3><dl class="kv">
+  box.innerHTML = `<h3>Pin ${pin.number} · ${esc(pin.name)}</h3><dl class="kv">
     ${pin.kind === "gpio" ? `
       <dt>Mode</dt><dd>${esc(MODE_NAMES[pin.mode])}${pin.speed ? `, ${pin.speed}` : ""}</dd>
-      <dt>Niveau lu (IDR)</dt><dd>${pin.level ?? "—"}</dd>
+      <dt>Read level (IDR)</dt><dd>${pin.level ?? "—"}</dd>
       <dt>ODR</dt><dd>${pin.out ?? "—"}</dd>
-      <dt>Activité</dt><dd>${ui.activity[pin.name] ? `${ui.activity[pin.name]} changements observés` : "aucune vue"}</dd>
-      ${pin.special ? `<dt>Fonction fixe</dt><dd>${esc(pin.special)}</dd>` : ""}
+      <dt>Activity</dt><dd>${ui.activity[pin.name] ? `${ui.activity[pin.name]} changes seen` : "none seen"}</dd>
+      ${pin.special ? `<dt>Fixed function</dt><dd>${esc(pin.special)}</dd>` : ""}
       ${pin.note ? `<dt>Note</dt><dd>${esc(pin.note)}</dd>` : ""}
-      <dt>Fonctions</dt><dd>${(pin.functions || []).map((f) => `<span class="tag ${f.active ? "active" : ""}">${esc(f.name)}</span>`).join("") || "—"}</dd>`
-    : `<dt>Type</dt><dd>${pin.kind === "power" ? "alimentation" : "système"}</dd>`}
+      <dt>Functions</dt><dd>${(pin.functions || []).map((f) => `<span class="tag ${f.active ? "active" : ""}">${esc(f.name)}</span>`).join("") || "—"}</dd>`
+    : `<dt>Type</dt><dd>${pin.kind === "power" ? "power" : "system"}</dd>`}
     ${other}</dl>`;
 }
 
 function renderLegend() {
   const counts = {};
   for (const pin of ui.data.decoded.pins) counts[pinCategory(pin)] = (counts[pinCategory(pin)] || 0) + 1;
-  $("legend").innerHTML = `<h3>Légende</h3><div class="legend">${Object.entries(CATEGORIES).map(([k, [label, color]]) =>
+  $("legend").innerHTML = `<h3>Legend</h3><div class="legend">${Object.entries(CATEGORIES).map(([k, [label, color]]) =>
     `<div><span class="sw" style="background:var(${color})"></span>${label} <span class="muted">${counts[k] || 0}</span></div>`).join("")}
-    <div><span class="sw" style="background:var(--c-level);border-radius:50%"></span>niveau haut</div>
-    <div>⟳ niveau qui change (live)</div>
-    ${ui.compare ? `<div><span class="sw" style="border:2px solid var(--c-diff)"></span>différence</div>` : ""}</div>`;
+    <div><span class="sw" style="background:var(--c-level);border-radius:50%"></span>high level</div>
+    <div>⟳ level changing (live)</div>
+    ${ui.compare ? `<div><span class="sw" style="border:2px solid var(--c-diff)"></span>difference</div>` : ""}</div>`;
 }
 
 function renderPinTable() {
@@ -369,7 +369,7 @@ function renderPinTable() {
       <td>${(p.functions || []).map((f) => `<span class="tag ${f.active ? "active" : ""}">${esc(f.name)}</span>`).join("")} ${p.special ? `<span class="muted">${esc(p.special)}</span>` : ""}</td>
       <td>${marks[p.name] ? `<span class="${marks[p.name].status === "ok" ? "good" : "bad"}">${esc(marks[p.name].text)}</span>` : ""}</td></tr>`)
     .join("");
-  $("pin-table").innerHTML = `<table><tr><th>N°</th><th>Broche</th><th>Mode</th><th>Niveau</th><th title="Changements de niveau observés depuis le début de la lecture live">Activité</th><th>Fonctions</th><th>Comparaison</th></tr>${rows}</table>`;
+  $("pin-table").innerHTML = `<table><tr><th>#</th><th>Pin</th><th>Mode</th><th>Level</th><th title="Level changes seen since live reading started">Activity</th><th>Functions</th><th>Comparison</th></tr>${rows}</table>`;
   $("pin-table").querySelectorAll("tr[data-pin]").forEach((tr) => tr.addEventListener("click", () => selectPin(tr.dataset.pin)));
 }
 
@@ -479,7 +479,7 @@ function timerWave(tim) {
       const lvl = refLevel(tim, ch, t) && refLevel(tim, ch, t - deadFrac);
       return ch.inverted ? !lvl : lvl;
     };
-    svg += `<text class="lbl" x="4" y="${y + 15}">CH${ch.n}</text><text x="4" y="${y + 28}">${esc(pinsH || (ch.enabled ? "" : "désactivé"))}</text>`;
+    svg += `<text class="lbl" x="4" y="${y + 15}">CH${ch.n}</text><text x="4" y="${y + 28}">${esc(pinsH || (ch.enabled ? "" : "disabled"))}</text>`;
     svg += `<path class="${active ? "hi" : "off"}" d="${wavePath(fnH, x0, width, y + 6, y + rowH - 8)}"/>`;
     y += rowH;
     if (tim.advanced && ch.n < 4) {
@@ -489,7 +489,7 @@ function timerWave(tim) {
         const lvl = !refLevel(tim, ch, t) && !refLevel(tim, ch, t - deadFrac);
         return ch.n_inverted ? !lvl : lvl;
       };
-      svg += `<text class="lbl" x="4" y="${y + 15}">CH${ch.n}N</text><text x="4" y="${y + 28}">${esc(pinsL || (ch.n_enabled ? "" : "désactivé"))}</text>`;
+      svg += `<text class="lbl" x="4" y="${y + 15}">CH${ch.n}N</text><text x="4" y="${y + 28}">${esc(pinsL || (ch.n_enabled ? "" : "disabled"))}</text>`;
       svg += `<path class="${activeN ? "lo" : "off"}" d="${wavePath(fnL, x0, width, y + 6, y + rowH - 8)}"/>`;
       y += rowH;
     }
@@ -504,7 +504,7 @@ function timerWave(tim) {
     svg += `<line class="trig" x1="${x}" x2="${x}" y1="4" y2="${y}"/><text x="${x + (anchor === "end" ? -3 : 3)}" y="${y + 14}" text-anchor="${anchor}" fill="var(--c-analog)">▲ ${esc(labels.join(" + "))}</text>`;
   }
   svg += `<line class="axis" x1="${x0}" x2="${x0 + width}" y1="${y}" y2="${y}"/>`;
-  svg += `<text x="${x0}" y="${y + 26}">0</text><text x="${x0 + width}" y="${y + 26}" text-anchor="end">1 période</text>`;
+  svg += `<text x="${x0}" y="${y + 26}">0</text><text x="${x0 + width}" y="${y + 26}" text-anchor="end">1 period</text>`;
   return svg + "</svg>";
 }
 
@@ -516,57 +516,57 @@ function timerUses(t) {
     if (c.direction === "output" && c.enabled) outputs.push(...signalPins(`${t.name}_CH${c.n}`));
     if (c.direction === "output" && c.n_enabled) outputs.push(...signalPins(`${t.name}_CH${c.n}N`));
   }
-  if (outputs.length) uses.push(`PWM sur ${outputs.join(", ")}`);
+  if (outputs.length) uses.push(`PWM on ${outputs.join(", ")}`);
   const inputs = t.channels.filter((c) => c.direction === "input" && c.enabled).map((c) => `CH${c.n}`);
-  if (inputs.length) uses.push(`capture d'entrée ${inputs.join(", ")}${t.hall_mode ? " (capteurs Hall)" : ""}`);
+  if (inputs.length) uses.push(`input capture ${inputs.join(", ")}${t.hall_mode ? " (Hall sensors)" : ""}`);
   const triggers = adcTriggerMarks(t).map((m) => m.label);
-  if (triggers.length) uses.push(`déclenche ${[...new Set(triggers)].join(", ")}`);
+  if (triggers.length) uses.push(`triggers ${[...new Set(triggers)].join(", ")}`);
   if (t.irqs.length && t.dier & 1) {
-    uses.push(`interruption périodique (update) à ${fmtHz(t.freq_hz)}, priorité ${t.irqs[0].priority}`);
+    uses.push(`periodic interrupt (update) at ${fmtHz(t.freq_hz)}, priority ${t.irqs[0].priority}`);
   } else if (t.irqs.length) {
-    uses.push(`interruption ${t.irqs.map((i) => i.name).join(", ")}`);
+    uses.push(`interrupt ${t.irqs.map((i) => i.name).join(", ")}`);
   }
-  if (!uses.length) uses.push(t.running ? "compte, sans sortie ni interruption (lu par le logiciel ?)" : "horloge activée mais timer arrêté");
+  if (!uses.length) uses.push(t.running ? "counting, no output or interrupt (read by software?)" : "clock enabled but timer stopped");
   return uses;
 }
 
 function renderSystick() {
   const s = ui.data.decoded.systick;
-  return `<div class="card"><h3>SysTick ${s.running ? "" : '<span class="muted">(arrêté)</span>'}</h3>
-    <dl class="kv"><dt>Fréquence</dt><dd><b>${s.running ? fmtHz(s.freq_hz) : "—"}</b></dd>
-    <dt>Horloge</dt><dd>${fmtHz(s.clock_hz)}</dd><dt>Reload</dt><dd>${s.reload}</dd>
-    <dt>Interruption</dt><dd>${s.interrupt ? "oui (tick système)" : "non"}</dd></dl></div>`;
+  return `<div class="card"><h3>SysTick ${s.running ? "" : '<span class="muted">(stopped)</span>'}</h3>
+    <dl class="kv"><dt>Frequency</dt><dd><b>${s.running ? fmtHz(s.freq_hz) : "—"}</b></dd>
+    <dt>Clock</dt><dd>${fmtHz(s.clock_hz)}</dd><dt>Reload</dt><dd>${s.reload}</dd>
+    <dt>Interrupt</dt><dd>${s.interrupt ? "yes (system tick)" : "no"}</dd></dl></div>`;
 }
 
 function renderTimers() {
   const timers = ui.data.decoded.timers.filter((t) => t.clock_enabled);
-  const hint = `<p class="muted">Une interruption périodique de quelques kHz sans sortie sert souvent à une tâche de fond :
-    générer le son du buzzer en basculant une GPIO, lire les Hall, cadencer la régulation.
-    Regarde alors dans l'onglet Brochage quelle sortie a de l'activité (⟳).</p>`;
-  if (!timers.length) { $("tab-timers").innerHTML = renderSystick() + '<p class="muted">Aucun timer avec horloge active.</p>'; return; }
+  const hint = `<p class="muted">A periodic interrupt of a few kHz without any output often runs a background task:
+    making the buzzer sound by toggling a GPIO, reading Hall sensors, pacing the control loop.
+    Then look in the Pinout tab for an output with activity (⟳).</p>`;
+  if (!timers.length) { $("tab-timers").innerHTML = renderSystick() + '<p class="muted">No timer with its clock enabled.</p>'; return; }
   $("tab-timers").innerHTML = hint + renderSystick() + timers.map((t) => {
     const irqs = [];
     if (t.dier & 1) irqs.push("update");
     for (let i = 1; i <= 4; i++) if (t.dier & (1 << i)) irqs.push(`CC${i}`);
     const resolution = t.center_aligned ? t.arr : t.arr + 1;
     const hasOutputs = t.channels.some((c) => c.direction === "output" && (c.enabled || c.n_enabled));
-    return `<div class="card"><h3>${t.name} ${t.running ? "" : '<span class="muted">(arrêté)</span>'}</h3>
+    return `<div class="card"><h3>${t.name} ${t.running ? "" : '<span class="muted">(stopped)</span>'}</h3>
       <p>${timerUses(t).map((u) => `<span class="tag active">${esc(u)}</span>`).join(" ")}</p>
       <div class="grid" style="grid-template-columns: 300px 1fr">
       <dl class="kv">
-        <dt>${hasOutputs ? "Fréquence PWM" : "Fréquence (update)"}</dt><dd><b>${fmtHz(t.freq_hz)}</b></dd>
-        <dt>Mode</dt><dd>${t.center_aligned ? `center-aligned ${t.center_aligned}` : t.down ? "comptage descendant" : "edge-aligned"}</dd>
-        <dt>Horloge timer</dt><dd>${fmtHz(t.clock_hz)}</dd>
-        <dt>PSC / ARR</dt><dd>${t.psc} / ${t.arr} <span class="muted">(${resolution} pas)</span></dd>
+        <dt>${hasOutputs ? "PWM frequency" : "Frequency (update)"}</dt><dd><b>${fmtHz(t.freq_hz)}</b></dd>
+        <dt>Mode</dt><dd>${t.center_aligned ? `center-aligned ${t.center_aligned}` : t.down ? "down-counting" : "edge-aligned"}</dd>
+        <dt>Timer clock</dt><dd>${fmtHz(t.clock_hz)}</dd>
+        <dt>PSC / ARR</dt><dd>${t.psc} / ${t.arr} <span class="muted">(${resolution} steps)</span></dd>
         ${t.advanced ? `<dt>RCR</dt><dd>${t.rcr}</dd>
         <dt>Dead-time</dt><dd>${t.deadtime_ns !== null ? `${t.deadtime_ns.toFixed(0)} ns` : "—"}</dd>
-        <dt>MOE (sorties)</dt><dd>${t.moe ? "actives" : '<span class="bad">coupées</span>'}</dd>
-        <dt>Break</dt><dd>${t.break_enabled ? "activé" : "non"}</dd>` : ""}
+        <dt>MOE (outputs)</dt><dd>${t.moe ? "enabled" : '<span class="bad">disabled</span>'}</dd>
+        <dt>Break</dt><dd>${t.break_enabled ? "enabled" : "no"}</dd>` : ""}
         <dt>TRGO</dt><dd>${t.trgo}</dd>
-        ${t.hall_mode ? "<dt>Capteurs Hall</dt><dd>mode XOR (TI1S)</dd>" : ""}
-        <dt>Interruptions</dt><dd>${irqs.join(", ") || "aucune"}${t.irqs.length ? ` <span class="muted">(NVIC : ${t.irqs.map((i) => `${i.name} prio ${i.priority}`).join(", ")})</span>` : irqs.length ? ' <span class="bad">(pas activée dans le NVIC)</span>' : ""}</dd>
+        ${t.hall_mode ? "<dt>Hall sensors</dt><dd>XOR mode (TI1S)</dd>" : ""}
+        <dt>Interrupts</dt><dd>${irqs.join(", ") || "none"}${t.irqs.length ? ` <span class="muted">(NVIC: ${t.irqs.map((i) => `${i.name} prio ${i.priority}`).join(", ")})</span>` : irqs.length ? ' <span class="bad">(not enabled in the NVIC)</span>' : ""}</dd>
         <dt>CNT</dt><dd class="mono">${t.cnt}</dd>
-        ${t.channels.map((c) => `<dt>CH${c.n}</dt><dd>${c.direction === "input" ? "capture (entrée)" :
+        ${t.channels.map((c) => `<dt>CH${c.n}</dt><dd>${c.direction === "input" ? "capture (input)" :
           `${c.oc_mode}, CCR ${c.ccr}${c.duty !== null ? ` (${(c.duty * 100).toFixed(1)} %)` : ""}`}</dd>`).join("")}
       </dl>
       <div>${hasOutputs ? timerWave(t) : ""}</div></div></div>`;
@@ -580,33 +580,33 @@ function renderTimers() {
 function renderAdc() {
   const d = ui.data.decoded;
   const adcclk = d.clocks.adcclk;
-  const seqTable = (channels) => channels.length ? `<table><tr><th>Rang</th><th>Canal</th><th>Broche</th><th>Échantillonnage</th><th>Valeur</th></tr>
+  const seqTable = (channels) => channels.length ? `<table><tr><th>Rank</th><th>Channel</th><th>Pin</th><th>Sampling</th><th>Value</th></tr>
     ${channels.map((c, i) => `<tr><td>${i + 1}</td><td>IN${c.channel}</td><td class="mono">${esc(c.pin)}</td>
       <td>${c.sample_cycles} cycles <span class="muted">(${((c.sample_cycles + 12.5) / adcclk * 1e6).toFixed(2)} µs total)</span></td>
       <td>${c.value !== undefined && c.value !== null ? `<div style="display:flex;gap:8px;align-items:center">
         <div class="bar" style="flex:1"><span style="width:${Math.min(100, c.value / 40.95)}%"></span></div>
         <span class="mono">${c.value} <span class="muted">${(c.value * 3.3 / 4095).toFixed(3)} V</span></span></div>` : '<span class="muted">—</span>'}</td></tr>`).join("")}</table>`
-    : '<p class="muted">non utilisée</p>';
+    : '<p class="muted">not used</p>';
 
-  const adcs = d.adcs.filter((a) => a.clock_enabled).map((a) => `<div class="card"><h3>${a.name} ${a.on ? "" : '<span class="muted">(éteint)</span>'}</h3>
+  const adcs = d.adcs.filter((a) => a.clock_enabled).map((a) => `<div class="card"><h3>${a.name} ${a.on ? "" : '<span class="muted">(off)</span>'}</h3>
     <dl class="kv">
-      ${a.dual_mode !== null ? `<dt>Mode double</dt><dd>${esc(a.dual_mode)}</dd>` : ""}
-      <dt>Continu / DMA</dt><dd>${a.continuous ? "continu" : "par déclenchement"} · ${a.dma ? "DMA" : "sans DMA"}</dd>
-      <dt>Horloge ADC</dt><dd>${fmtHz(adcclk)}</dd>
-      ${a.temp_sensor ? "<dt>Capteur interne</dt><dd>température + Vrefint activés</dd>" : ""}
+      ${a.dual_mode !== null ? `<dt>Dual mode</dt><dd>${esc(a.dual_mode)}</dd>` : ""}
+      <dt>Continuous / DMA</dt><dd>${a.continuous ? "continuous" : "triggered"} · ${a.dma ? "DMA" : "no DMA"}</dd>
+      <dt>ADC clock</dt><dd>${fmtHz(adcclk)}</dd>
+      ${a.temp_sensor ? "<dt>Internal sensor</dt><dd>temperature + Vrefint enabled</dd>" : ""}
     </dl>
-    <h4>Regular — déclenché par ${esc(a.regular.trigger)}</h4>${seqTable(a.regular.channels)}
-    <h4>Injected — déclenché par ${esc(a.injected.trigger)}</h4>${seqTable(a.injected.channels)}
+    <h4>Regular — triggered by ${esc(a.regular.trigger)}</h4>${seqTable(a.regular.channels)}
+    <h4>Injected — triggered by ${esc(a.injected.trigger)}</h4>${seqTable(a.injected.channels)}
     </div>`).join("");
 
-  const dma = d.dma.length ? `<table><tr><th>Canal</th><th>Périphérique</th><th>Sens</th><th>Mémoire</th><th>Transferts</th><th>Taille</th><th>Données</th></tr>
+  const dma = d.dma.length ? `<table><tr><th>Channel</th><th>Peripheral</th><th>Direction</th><th>Memory</th><th>Transfers</th><th>Size</th><th>Data</th></tr>
     ${d.dma.map((c) => `<tr><td>${c.controller} ch${c.n} ${c.enabled ? "" : '<span class="muted">(off)</span>'}</td>
-      <td class="mono">${esc(c.peripheral)}</td><td>${c.from_memory ? "mémoire → périph." : "périph. → mémoire"}${c.circular ? ", circulaire" : ""}</td>
+      <td class="mono">${esc(c.peripheral)}</td><td>${c.from_memory ? "memory → periph." : "periph. → memory"}${c.circular ? ", circular" : ""}</td>
       <td class="mono">${hex(c.maddr)}</td><td>${c.count}</td><td>${c.psize * 8} → ${c.msize * 8} bits</td>
       <td class="mono">${c.data ? c.data.slice(0, 16).map((v) => v.toString(16).toUpperCase()).join(" ") : "—"}</td></tr>`).join("")}</table>`
-    : '<p class="muted">Aucun canal DMA configuré.</p>';
+    : '<p class="muted">No DMA channel configured.</p>';
 
-  $("tab-adc").innerHTML = `${adcs || '<p class="muted">Aucun ADC avec horloge active.</p>'}<div class="card"><h3>DMA</h3>${dma}</div>`;
+  $("tab-adc").innerHTML = `${adcs || '<p class="muted">No ADC with its clock enabled.</p>'}<div class="card"><h3>DMA</h3>${dma}</div>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -632,16 +632,16 @@ function renderClocks() {
   svg += edge(810, 96, 870, 36, true);
   svg += edge(810, 96, 870, 136, true);
   svg += edge(1090, 162, 1090, 210, true);
-  svg += box(10, 20, 150, "HSI (interne)", "8 MHz", c.hsi_on);
-  svg += box(10, 120, 150, "HSE (quartz)", c.hse_on ? fmtHz(c.hse_hz) + " *" : "éteint", c.hse_on);
-  svg += box(220, 70, 170, `PLL ${c.pll_source} × ${c.pll_mul}`, c.pll_on ? fmtHz(c.pll_hz) : "éteinte", c.pll_on);
+  svg += box(10, 20, 150, "HSI (internal)", "8 MHz", c.hsi_on);
+  svg += box(10, 120, 150, "HSE (crystal)", c.hse_on ? fmtHz(c.hse_hz) + " *" : "off", c.hse_on);
+  svg += box(220, 70, 170, `PLL ${c.pll_source} × ${c.pll_mul}`, c.pll_on ? fmtHz(c.pll_hz) : "off", c.pll_on);
   svg += box(450, 70, 170, `SYSCLK (${c.sysclk_source})`, fmtHz(c.sysclk), true);
   svg += box(660, 70, 150, `AHB /${c.ahb_div}`, fmtHz(c.hclk), true);
   svg += box(870, 10, 220, `APB1 /${c.apb1_div}`, `${fmtHz(c.pclk1)} · TIM ${fmtHz(c.tim_apb1)}`, true);
   svg += box(870, 110, 220, `APB2 /${c.apb2_div}`, `${fmtHz(c.pclk2)} · TIM ${fmtHz(c.tim_apb2)}`, true);
   svg += box(870, 210, 220, `ADC /${c.adc_div}`, fmtHz(c.adcclk), true);
-  svg += `<text x="10" y="300" fill="var(--muted)">* fréquence du quartz supposée (option --hse), elle ne se lit pas dans les registres.</text>`;
-  $("tab-clocks").innerHTML = `<div class="card"><h3>Arbre d'horloge</h3>${svg}</svg></div>`;
+  svg += `<text x="10" y="300" fill="var(--muted)">* assumed crystal frequency (--hse option): it cannot be read from the registers.</text>`;
+  $("tab-clocks").innerHTML = `<div class="card"><h3>Clock tree</h3>${svg}</svg></div>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -651,30 +651,30 @@ function renderClocks() {
 function renderIrq() {
   const d = ui.data.decoded;
   const irqs = [...d.irqs].sort((a, b) => (a.priority ?? 99) - (b.priority ?? 99) || a.n - b.n);
-  const irqTable = irqs.length ? `<table><tr><th>IRQ</th><th>Nom</th><th>Priorité</th></tr>
+  const irqTable = irqs.length ? `<table><tr><th>IRQ</th><th>Name</th><th>Priority</th></tr>
     ${irqs.map((i) => `<tr><td>${i.n}</td><td class="mono">${i.name}</td><td>${i.priority ?? "—"}</td></tr>`).join("")}</table>`
-    : '<p class="muted">Aucune interruption activée dans le NVIC.</p>';
-  const exti = d.exti.length ? `<table><tr><th>Ligne</th><th>Broche</th><th>Fronts</th><th>Type</th></tr>
+    : '<p class="muted">No interrupt enabled in the NVIC.</p>';
+  const exti = d.exti.length ? `<table><tr><th>Line</th><th>Pin</th><th>Edges</th><th>Type</th></tr>
     ${d.exti.map((e) => `<tr class="clickable" data-pin="${e.pin}"><td>EXTI${e.line}</td><td class="mono">${e.pin}</td>
-      <td>${[e.rising && "montant", e.falling && "descendant"].filter(Boolean).join(" + ") || "—"}</td>
-      <td>${[e.interrupt && "interruption", e.event && "événement"].filter(Boolean).join(", ")}</td></tr>`).join("")}</table>`
-    : '<p class="muted">Aucune ligne EXTI active.</p>';
+      <td>${[e.rising && "rising", e.falling && "falling"].filter(Boolean).join(" + ") || "—"}</td>
+      <td>${[e.interrupt && "interrupt", e.event && "event"].filter(Boolean).join(", ")}</td></tr>`).join("")}</table>`
+    : '<p class="muted">No active EXTI line.</p>';
   const usarts = d.usarts.filter((u) => u.clock_enabled);
-  const usartTable = usarts.length ? `<table><tr><th>Port</th><th>État</th><th>Débit</th><th>TX</th><th>RX</th><th>Réception</th></tr>
-    ${usarts.map((u) => `<tr><td class="mono">${u.name}</td><td>${u.on ? "activé" : "off"} ${u.tx ? "TX" : ""} ${u.rx ? "RX" : ""}</td>
-      <td>${u.baud ? `${u.baud} bauds` : "—"}</td><td class="mono">${signalPins(`${u.name}_TX`).join(",") || "—"}</td>
+  const usartTable = usarts.length ? `<table><tr><th>Port</th><th>State</th><th>Baud rate</th><th>TX</th><th>RX</th><th>Reception</th></tr>
+    ${usarts.map((u) => `<tr><td class="mono">${u.name}</td><td>${u.on ? "enabled" : "off"} ${u.tx ? "TX" : ""} ${u.rx ? "RX" : ""}</td>
+      <td>${u.baud ? `${u.baud} baud` : "—"}</td><td class="mono">${signalPins(`${u.name}_TX`).join(",") || "—"}</td>
       <td class="mono">${signalPins(`${u.name}_RX`).join(",") || "—"}</td>
-      <td>${[u.rx_interrupt && "interruption", u.dma_rx && "DMA"].filter(Boolean).join(", ") || "—"}</td></tr>`).join("")}</table>`
-    : '<p class="muted">Aucun USART avec horloge active.</p>';
+      <td>${[u.rx_interrupt && "interrupt", u.dma_rx && "DMA"].filter(Boolean).join(", ") || "—"}</td></tr>`).join("")}</table>`
+    : '<p class="muted">No USART with its clock enabled.</p>';
   const others = Object.entries(d.others).filter(([, on]) => on).map(([name]) => `<span class="tag active">${name}</span>`).join("")
-    || '<span class="muted">aucun</span>';
+    || '<span class="muted">none</span>';
   const enabled = Object.entries(d.enabled).filter(([, on]) => on).map(([name]) => `<span class="tag">${name}</span>`).join("");
 
   $("tab-irq").innerHTML = `<div class="grid">
     <div class="card"><h3>NVIC</h3>${irqTable}</div>
     <div class="card"><h3>EXTI</h3>${exti}</div>
-    <div class="card"><h3>USART / UART</h3>${usartTable}<h4>I2C, SPI, DAC, CAN activés</h4>${others}</div>
-    <div class="card"><h3>Horloges de périphériques activées (RCC)</h3>${enabled}</div></div>`;
+    <div class="card"><h3>USART / UART</h3>${usartTable}<h4>I2C, SPI, DAC, CAN enabled</h4>${others}</div>
+    <div class="card"><h3>Peripheral clocks enabled (RCC)</h3>${enabled}</div></div>`;
   $("tab-irq").querySelectorAll("tr[data-pin]").forEach((tr) => tr.addEventListener("click", () => selectPin(tr.dataset.pin)));
 }
 
@@ -686,13 +686,13 @@ function renderRaw() {
   const prev = ui.previousRaw || {};
   const rows = ui.data.raw.map((b) => {
     const old = prev[b.addr];
-    const words = b.words === null ? '<span class="bad">lecture impossible</span>'
+    const words = b.words === null ? '<span class="bad">read failed</span>'
       : b.words.map((w, i) => `<span class="${old && old[i] !== w ? "changed" : ""}" title="${hex(b.addr + 4 * i)}">${hex(w).slice(2)}</span>`).join(" ");
     return `<tr><td class="mono">${hex(b.addr)}</td><td>${esc(b.name)}</td><td class="mono">${words}</td></tr>`;
   }).join("");
-  $("tab-raw").innerHTML = `<div class="card"><h3>Registres lus</h3>
-    <p class="muted">Mots de 32 bits à partir de l'adresse. Surligné : valeur changée depuis la lecture précédente.</p>
-    <table><tr><th>Adresse</th><th>Bloc</th><th>Mots</th></tr>${rows}</table></div>`;
+  $("tab-raw").innerHTML = `<div class="card"><h3>Registers read</h3>
+    <p class="muted">32-bit words from the address. Highlighted: value changed since the previous read.</p>
+    <table><tr><th>Address</th><th>Block</th><th>Words</th></tr>${rows}</table></div>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -704,17 +704,17 @@ function renderHeader() {
   const chip = decoded.chip;
   $("chipbar").innerHTML = `
     <span>Source <b>${esc(ui.source === "live" ? meta.source || "live" : ui.source)}</b></span>
-    <span>Puce <b>${esc(chipName(chip))}</b> <span class="mono">${hex(chip.idcode)}</span></span>
-    <span>Protection <b>${chip.read_protected === null ? "?" : chip.read_protected ? "RDP activée" : "aucune"}</b></span>
-    <span>Watchdog matériel <b>${chip.hardware_watchdog === null ? "?" : chip.hardware_watchdog ? "oui" : "non"}</b></span>
-    <span>Cœur <b>${esc(coreState(chip.core))}</b></span>
+    <span>Chip <b>${esc(chipName(chip))}</b> <span class="mono">${hex(chip.idcode)}</span></span>
+    <span>Protection <b>${chip.read_protected === null ? "?" : chip.read_protected ? "RDP enabled" : "none"}</b></span>
+    <span>Hardware watchdog <b>${chip.hardware_watchdog === null ? "?" : chip.hardware_watchdog ? "yes" : "no"}</b></span>
+    <span>Core <b>${esc(coreState(chip.core))}</b></span>
     <span>SYSCLK <b>${fmtHz(decoded.clocks.sysclk)}</b></span>
     ${meta.label ? `<span>Snapshot <b>${esc(meta.label)}</b>${meta.saved ? ` <span class="muted">${esc(meta.saved)}</span>` : ""}</span>` : ""}`;
 
   const banners = [];
-  if (meta.synthetic) banners.push(["info", "Données de démo synthétiques : elles imitent une carte RCT6 mais ne viennent pas d'une vraie puce."]);
-  if (chip.core.faulted) banners.push(["warn", `Le firmware est planté (${esc(chip.core.active_exception_name)}${chip.core.lockup ? ", lockup" : ""}). Les registres montrent la configuration au moment du plantage ; seuls les périphériques autonomes (timers, ADC + DMA) continuent de tourner. Sur une carte de puissance, la PWM peut rester active sans contrôle.`]);
-  if (chip.dev_id === null) banners.push(["warn", "L'identifiant de la puce n'a pas pu être lu."]);
+  if (meta.synthetic) banners.push(["info", "Synthetic demo data: it imitates an RCT6 board but does not come from a real chip."]);
+  if (chip.core.faulted) banners.push(["warn", `The firmware has crashed (${esc(chip.core.active_exception_name)}${chip.core.lockup ? ", lockup" : ""}). The registers show the configuration at the time of the crash; only autonomous peripherals (timers, ADC + DMA) keep running. On a power board, the PWM can stay active without any control.`]);
+  if (chip.dev_id === null) banners.push(["warn", "The chip ID could not be read."]);
   $("banners").innerHTML = banners.map(([kind, text]) => `<div class="banner ${kind}">${text}</div>`).join("");
 }
 
@@ -756,7 +756,7 @@ async function poll() {
   const started = performance.now();
   try {
     await load();
-    setStatus(ui.source === "live" ? `lecture ${Math.round(performance.now() - started)} ms` : "snapshot");
+    setStatus(ui.source === "live" ? `read ${Math.round(performance.now() - started)} ms` : "snapshot");
   } catch (e) {
     setStatus(e.message, true);
   }
@@ -781,7 +781,7 @@ async function init() {
   sourceSel.innerHTML = (sources.live ? `<option value="live">● Live (${esc(sources.live_meta.source)})</option>` : "")
     + sources.snapshots.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
   $("compare").innerHTML = '<option value="">—</option>'
-    + sources.references.map((r) => `<option value="ref:${esc(r)}">Réf. ${esc(r.replace(/\.json$/, ""))}</option>`).join("")
+    + sources.references.map((r) => `<option value="ref:${esc(r)}">Ref. ${esc(r.replace(/\.json$/, ""))}</option>`).join("")
     + sources.snapshots.map((s) => `<option value="snap:${esc(s)}">${esc(s)}</option>`).join("");
   $("save").disabled = !sources.live;
   ui.source = sourceSel.value;
@@ -795,16 +795,16 @@ async function init() {
   $("show-all-pins").addEventListener("change", render);
   $("pause").addEventListener("click", () => {
     ui.paused = !ui.paused;
-    $("pause").textContent = ui.paused ? "▶ Reprendre" : "⏸ Pause";
+    $("pause").textContent = ui.paused ? "▶ Resume" : "⏸ Pause";
     if (!ui.paused) poll();
   });
   $("save").addEventListener("click", async () => {
-    const label = prompt("Nom du snapshot (ex. vct6-carte1-repos) :");
+    const label = prompt("Snapshot name (e.g. vct6-board1-idle):");
     if (!label) return;
     try {
       const pkg = $("package").value || "LQFP64";
       const result = await api(`/api/save?label=${encodeURIComponent(label)}&package=${pkg}`, { method: "POST" });
-      setStatus(`enregistré : ${result.saved}`);
+      setStatus(`saved: ${result.saved}`);
       const opt = `<option value="${esc(result.saved)}">${esc(result.saved)}</option>`;
       sourceSel.insertAdjacentHTML("beforeend", opt);
       $("compare").insertAdjacentHTML("beforeend", `<option value="snap:${esc(result.saved)}">${esc(result.saved)}</option>`);

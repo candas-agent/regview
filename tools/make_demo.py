@@ -148,6 +148,6 @@ for irq, prio in ((44, 0), (11, 1), (54, 2), (38, 3), (39, 3)):
     set_bits(f1.NVIC_IPR + (irq & ~3), (prio << 4) << (8 * (irq % 4)))
 
 out = Path(__file__).resolve().parent.parent / "snapshots" / "demo-rct6.json"
-probe.save_snapshot(out, blocks, {"label": "DÉMO synthétique (pas une vraie carte)", "package": "LQFP64",
+probe.save_snapshot(out, blocks, {"label": "Synthetic DEMO (not a real board)", "package": "LQFP64",
                                   "hse_hz": 8e6, "synthetic": True})
-print(f"écrit {out}")
+print(f"wrote {out}")

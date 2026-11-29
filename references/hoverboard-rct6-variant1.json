@@ -5,122 +5,122 @@
   {
    "pin": "PC6",
    "expect": "TIM8_CH1",
-   "label": "Gauche phase U haute"
+   "label": "Left phase U high"
   },
   {
    "pin": "PA7",
    "expect": "TIM8_CH1N",
-   "label": "Gauche phase U basse"
+   "label": "Left phase U low"
   },
   {
    "pin": "PC7",
    "expect": "TIM8_CH2",
-   "label": "Gauche phase V haute"
+   "label": "Left phase V high"
   },
   {
    "pin": "PB0",
    "expect": "TIM8_CH2N",
-   "label": "Gauche phase V basse"
+   "label": "Left phase V low"
   },
   {
    "pin": "PC8",
    "expect": "TIM8_CH3",
-   "label": "Gauche phase W haute"
+   "label": "Left phase W high"
   },
   {
    "pin": "PB1",
    "expect": "TIM8_CH3N",
-   "label": "Gauche phase W basse"
+   "label": "Left phase W low"
   },
   {
    "pin": "PA8",
    "expect": "TIM1_CH1",
-   "label": "Droite phase U haute"
+   "label": "Right phase U high"
   },
   {
    "pin": "PB13",
    "expect": "TIM1_CH1N",
-   "label": "Droite phase U basse"
+   "label": "Right phase U low"
   },
   {
    "pin": "PA9",
    "expect": "TIM1_CH2",
-   "label": "Droite phase V haute"
+   "label": "Right phase V high"
   },
   {
    "pin": "PB14",
    "expect": "TIM1_CH2N",
-   "label": "Droite phase V basse"
+   "label": "Right phase V low"
   },
   {
    "pin": "PA10",
    "expect": "TIM1_CH3",
-   "label": "Droite phase W haute"
+   "label": "Right phase W high"
   },
   {
    "pin": "PB15",
    "expect": "TIM1_CH3N",
-   "label": "Droite phase W basse"
+   "label": "Right phase W low"
   },
   {
    "pin": "PB5",
    "expect": "INPUT",
-   "label": "Gauche Hall U"
+   "label": "Left Hall U"
   },
   {
    "pin": "PB6",
    "expect": "INPUT",
-   "label": "Gauche Hall V"
+   "label": "Left Hall V"
   },
   {
    "pin": "PB7",
    "expect": "INPUT",
-   "label": "Gauche Hall W"
+   "label": "Left Hall W"
   },
   {
    "pin": "PC10",
    "expect": "INPUT",
-   "label": "Droite Hall U"
+   "label": "Right Hall U"
   },
   {
    "pin": "PC11",
    "expect": "INPUT",
-   "label": "Droite Hall V"
+   "label": "Right Hall V"
   },
   {
    "pin": "PC12",
    "expect": "INPUT",
-   "label": "Droite Hall W"
+   "label": "Right Hall W"
   },
   {
    "pin": "PC0",
    "expect": "ADC",
-   "label": "Gauche courant DC"
+   "label": "Left current DC"
   },
   {
    "pin": "PA0",
    "expect": "ADC",
-   "label": "Gauche courant U"
+   "label": "Left current U"
   },
   {
    "pin": "PC3",
    "expect": "ADC",
-   "label": "Gauche courant V"
+   "label": "Left current V"
   },
   {
    "pin": "PC1",
    "expect": "ADC",
-   "label": "Droite courant DC"
+   "label": "Right current DC"
   },
   {
    "pin": "PC4",
    "expect": "ADC",
-   "label": "Droite courant U"
+   "label": "Right current U"
   },
   {
    "pin": "PC5",
    "expect": "ADC",
-   "label": "Droite courant V"
+   "label": "Right current V"
   },
   {
    "pin": "PB2",
@@ -130,7 +130,7 @@
   {
    "pin": "PA1",
    "expect": "ADC",
-   "label": "Tension batterie (DC link)"
+   "label": "Battery voltage (DC link)"
   },
   {
    "pin": "PC13",
@@ -140,40 +140,40 @@
   {
    "pin": "PC15",
    "expect": "GPIO_OUT",
-   "label": "Maintien alimentation (OFF)"
+   "label": "Power latch (OFF)"
   },
   {
    "pin": "PB9",
    "expect": "INPUT",
-   "label": "Bouton marche"
+   "label": "Power button"
   },
   {
    "pin": "PA11",
    "expect": "INPUT",
-   "label": "Détection chargeur"
+   "label": "Charger detection"
   },
   {
    "pin": "PA2",
    "expect": "USART2_TX",
-   "label": "Câble gauche TX",
+   "label": "Left cable TX",
    "optional": true
   },
   {
    "pin": "PA3",
    "expect": "USART2_RX",
-   "label": "Câble gauche RX",
+   "label": "Left cable RX",
    "optional": true
   },
   {
    "pin": "PB10",
    "expect": "USART3_TX",
-   "label": "Câble droit TX",
+   "label": "Right cable TX",
    "optional": true
   },
   {
    "pin": "PB11",
    "expect": "USART3_RX",
-   "label": "Câble droit RX",
+   "label": "Right cable RX",
    "optional": true
   }
  ]

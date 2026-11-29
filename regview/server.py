@@ -33,7 +33,7 @@ class App:
     def state(self, source, package=None):
         if source == "live":
             if self.reader is None:
-                raise ValueError("pas de source live")
+                raise ValueError("no live source")
             blocks, meta = self.read_live(), dict(self.live_meta)
         else:
             blocks, meta = probe.load_snapshot(_safe_path(SNAPSHOT_DIR, source))
@@ -44,7 +44,7 @@ class App:
         return {
             "meta": meta,
             "decoded": decoded,
-            "raw": [{"addr": a, "name": names.get(a, "SRAM (buffer DMA)"), "words": w}
+            "raw": [{"addr": a, "name": names.get(a, "SRAM (DMA buffer)"), "words": w}
                     for a, w in sorted(blocks.items())],
         }
 
@@ -59,7 +59,7 @@ class App:
 def _safe_path(directory, name):
     path = (directory / name).resolve()
     if path.parent != directory.resolve() or not path.is_file():
-        raise ValueError(f"fichier introuvable : {name}")
+        raise ValueError(f"file not found: {name}")
     return path
 
 
@@ -72,11 +72,15 @@ def make_handler(app):
             if not self.path.startswith("/api/state"):
                 super().log_message(fmt, *args)
 
+        def end_headers(self):
+            # The page files change with the code: never let the browser serve an old copy
+            self.send_header("Cache-Control", "no-store")
+            super().end_headers()
+
         def send_json(self, data, status=200):
             body = json.dumps(data).encode()
             self.send_response(status)
             self.send_header("Content-Type", "application/json")
-            self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
@@ -110,7 +114,7 @@ def make_handler(app):
                     name = app.save(query.get("label", "snapshot"), query.get("package", "LQFP64"))
                     self.send_json({"saved": name})
                 else:
-                    self.send_json({"error": "inconnu"}, status=404)
+                    self.send_json({"error": "unknown"}, status=404)
             except Exception as e:
                 self.send_json({"error": str(e)}, status=500)
 
@@ -118,14 +122,14 @@ def make_handler(app):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Visualise la configuration des périphériques d'un STM32F1 par SWD.")
-    parser.add_argument("--demo", action="store_true", help="sans matériel : rejoue le snapshot de démo animé")
-    parser.add_argument("--no-probe", action="store_true", help="pas de source live, seulement les snapshots")
-    parser.add_argument("--package", default="LQFP64", choices=["LQFP64", "LQFP100"], help="boîtier de la puce")
-    parser.add_argument("--hse", type=float, default=8e6, help="fréquence du quartz HSE en Hz (défaut 8 MHz)")
-    parser.add_argument("--probe", help="numéro de série de la sonde, s'il y en a plusieurs")
-    parser.add_argument("--swd-khz", type=int, default=1000, help="fréquence SWD en kHz")
-    parser.add_argument("--once", metavar="LABEL", help="lit une fois, enregistre snapshots/LABEL.json et quitte")
+    parser = argparse.ArgumentParser(description="Shows the peripheral configuration of an STM32F1 over SWD.")
+    parser.add_argument("--demo", action="store_true", help="no hardware: replay the animated demo snapshot")
+    parser.add_argument("--no-probe", action="store_true", help="no live source, saved snapshots only")
+    parser.add_argument("--package", default="LQFP64", choices=["LQFP64", "LQFP100"], help="chip package")
+    parser.add_argument("--hse", type=float, default=8e6, help="HSE crystal frequency in Hz (default 8 MHz)")
+    parser.add_argument("--probe", help="probe serial number, when several are connected")
+    parser.add_argument("--swd-khz", type=int, default=1000, help="SWD frequency in kHz")
+    parser.add_argument("--once", metavar="LABEL", help="read once, save snapshots/LABEL.json and exit")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args()
@@ -134,7 +138,7 @@ def main():
     live_meta = {"package": args.package, "hse_hz": args.hse}
     if args.demo:
         reader = probe.SnapshotReader(DEMO_FILE, animate=True)
-        live_meta.update(reader.meta, source="démo")
+        live_meta.update(reader.meta, source="demo")
     elif args.no_probe:
         reader = None
     else:
@@ -146,14 +150,14 @@ def main():
     if args.once:
         name = app.save(args.once, args.package)
         chip = app.state(name)["decoded"]["chip"]
-        print(f"Enregistré : snapshots/{name}")
+        print(f"Saved: snapshots/{name}")
         print(json.dumps(chip, indent=1))
         reader.close()
         return
 
     server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(app))
     url = f"http://127.0.0.1:{args.port}/"
-    print(f"regview : {url}  (Ctrl+C pour arrêter)")
+    print(f"regview: {url}  (Ctrl+C to stop)")
     if not args.no_browser:
         webbrowser.open(url)
     try:

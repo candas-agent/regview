@@ -38,7 +38,7 @@ def load_snapshot(path):
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
     if data.get("format") != SNAPSHOT_FORMAT:
-        raise ValueError(f"{path}: format de snapshot inconnu")
+        raise ValueError(f"{path}: unknown snapshot format")
     blocks = {int(addr, 16): words for addr, words in data["blocks"].items()}
     return blocks, data.get("meta", {})
 
@@ -104,7 +104,7 @@ class SwdReader:
             options={"auto_unlock": False, "resume_on_disconnect": True},
         )
         if self.session is None:
-            raise RuntimeError("Aucune sonde de debug trouvée (ST-Link branché ?)")
+            raise RuntimeError("No debug probe found (is the ST-Link plugged in?)")
         self.session.open()
         self.target = self.session.target
 

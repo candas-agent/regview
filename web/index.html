@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,18 +12,18 @@
   <label>Source
     <select id="source"></select>
   </label>
-  <label>Boîtier
+  <label>Package
     <select id="package">
       <option value="">auto</option>
       <option>LQFP64</option>
       <option>LQFP100</option>
     </select>
   </label>
-  <label>Comparer avec
+  <label>Compare with
     <select id="compare"><option value="">—</option></select>
   </label>
-  <button id="pause" title="Suspendre la lecture en direct">⏸ Pause</button>
-  <button id="save" title="Enregistrer un snapshot de la source live">💾 Snapshot</button>
+  <button id="pause" title="Pause live reading">⏸ Pause</button>
+  <button id="save" title="Save a snapshot of the live source">💾 Snapshot</button>
   <span id="status" class="status"></span>
 </header>
 
@@ -31,12 +31,12 @@
 <div id="banners"></div>
 
 <nav id="tabs">
-  <button data-tab="pins" class="active">Brochage</button>
+  <button data-tab="pins" class="active">Pinout</button>
   <button data-tab="timers">Timers</button>
   <button data-tab="adc">ADC &amp; DMA</button>
-  <button data-tab="clocks">Horloges</button>
-  <button data-tab="irq">Interruptions &amp; com</button>
-  <button data-tab="raw">Registres bruts</button>
+  <button data-tab="clocks">Clocks</button>
+  <button data-tab="irq">Interrupts &amp; comms</button>
+  <button data-tab="raw">Raw registers</button>
 </nav>
 
 <main>
@@ -45,13 +45,13 @@
       <div class="package-wrap"><div id="package-svg"></div></div>
       <aside>
         <div id="legend" class="card"></div>
-        <div id="pin-detail" class="card"><p class="muted">Clique sur une broche pour voir son détail.</p></div>
+        <div id="pin-detail" class="card"><p class="muted">Click a pin to see its details.</p></div>
         <div id="compare-result" class="card hidden"></div>
       </aside>
     </div>
     <div class="card">
-      <h3>Broches utilisées</h3>
-      <label class="inline"><input type="checkbox" id="show-all-pins"> afficher aussi les broches libres</label>
+      <h3>Used pins</h3>
+      <label class="inline"><input type="checkbox" id="show-all-pins"> also show free pins</label>
       <div id="pin-table"></div>
     </div>
   </section>

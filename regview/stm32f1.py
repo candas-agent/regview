@@ -252,7 +252,7 @@ def _chip(regs):
 
 
 def _exception_name(number):
-    core = {0: "aucune (thread)", 2: "NMI", 3: "HardFault", 4: "MemManage", 5: "BusFault",
+    core = {0: "none (thread mode)", 2: "NMI", 3: "HardFault", 4: "MemManage", 5: "BusFault",
             6: "UsageFault", 11: "SVCall", 14: "PendSV", 15: "SysTick"}
     if number in core:
         return core[number]
@@ -409,10 +409,10 @@ ADC3_REGULAR_TRIGGERS = ["TIM3_CC1", "TIM2_CC3", "TIM1_CC3", "TIM8_CC1", "TIM8_T
                          "TIM5_CC3", "SWSTART"]
 ADC3_INJECTED_TRIGGERS = ["TIM1_TRGO", "TIM1_CC4", "TIM4_CC3", "TIM8_CC2", "TIM8_CC4", "TIM5_TRGO",
                           "TIM5_CC4", "JSWSTART"]
-DUAL_MODES = ["indépendant", "regular simultané + injected simultané", "regular simultané + alterné",
-              "injected simultané + fast interleaved", "injected simultané + slow interleaved",
-              "injected simultané seul", "regular simultané seul", "fast interleaved seul",
-              "slow interleaved seul", "alternate trigger seul"]
+DUAL_MODES = ["independent", "regular simultaneous + injected simultaneous", "regular simultaneous + alternate trigger",
+              "injected simultaneous + fast interleaved", "injected simultaneous + slow interleaved",
+              "injected simultaneous only", "regular simultaneous only", "fast interleaved only",
+              "slow interleaved only", "alternate trigger only"]
 
 
 def _adc(regs, name, enabled, clocks):
@@ -476,11 +476,11 @@ def _adc(regs, name, enabled, clocks):
         "left_aligned": bool(bits(cr2, 11)),
         "dual_mode": None if dual is None else (DUAL_MODES[dual] if dual < len(DUAL_MODES) else f"{dual}"),
         "regular": {
-            "trigger": reg_trig if bits(cr2, 20) else "logiciel (sans EXTTRIG)",
+            "trigger": reg_trig if bits(cr2, 20) else "software (EXTTRIG off)",
             "channels": regular,
         },
         "injected": {
-            "trigger": inj_trig if bits(cr2, 15) else ("auto après regular" if bits(cr1, 10) else "logiciel"),
+            "trigger": inj_trig if bits(cr2, 15) else ("auto after regular" if bits(cr1, 10) else "software"),
             "channels": injected,
         },
         "temp_sensor": bool(bits(cr2, 23)),
@@ -560,7 +560,7 @@ def _attach_dma_values(adcs, dma, regs):
         for i, value in enumerate(ch["data"][:len(sequence)]):
             sequence[i]["value"] = value & 0xFFFF
         # Dual mode with 32-bit transfers: ADC2 values are in the upper half-words of ADC1's buffer
-        if adc is adc1 and adc["dual_mode"] not in (None, "indépendant") and ch["msize"] == 4:
+        if adc is adc1 and adc["dual_mode"] not in (None, "independent") and ch["msize"] == 4:
             adc2_sequence = adcs[1]["regular"]["channels"]
             for i, value in enumerate(ch["data"][:len(adc2_sequence)]):
                 adc2_sequence[i]["value"] = value >> 16

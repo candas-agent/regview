@@ -54,7 +54,7 @@ def remap_value(macro):
         return REMAP_VALUES[key]
     if key.endswith("_ENABLE"):
         return 1
-    raise ValueError(f"remap inconnu : {macro}")
+    raise ValueError(f"unknown remap: {macro}")
 
 
 def check_package(package, root):
@@ -66,7 +66,7 @@ def check_package(package, root):
         st[position] = (name, pin.get("Type"))
     mine = f1_pins.PACKAGES[package]
     if len(st) != len(mine):
-        print(f"  {package} : {len(st)} broches chez ST, {len(mine)} dans f1_pins")
+        print(f"  {package}: {len(st)} pins in ST data, {len(mine)} in f1_pins")
         errors += 1
     for position, name in enumerate(mine, 1):
         st_name, st_type = st.get(position, ("absente", None))
@@ -75,7 +75,7 @@ def check_package(package, root):
         else:  # power and system pins: ST writes "VSS", we write "VSS_4": compare the prefix
             ok = name.split("_")[0].rstrip("-+") == st_name.split("_")[0].rstrip("-+") or name == "NC"
         if not ok:
-            print(f"  {package} broche {position} : ST {st_name} ({st_type}), f1_pins {name}")
+            print(f"  {package} pin {position}: ST {st_name} ({st_type}), f1_pins {name}")
             errors += 1
     return errors
 
@@ -118,10 +118,10 @@ def check_af(gpio_root, package_root):
                     has_remap = any(k[0] == periph and k[2] == signal for k in remapped)
                     if not has_remap and value == 0 and signal in signals.get(pin, set()):
                         continue
-                    print(f"  {periph} remap {value} {signal} : f1_pins {pin}, introuvable chez ST")
+                    print(f"  {periph} remap {value} {signal}: f1_pins {pin}, not found in ST data")
                     errors += 1
                 elif pin not in st_pins:
-                    print(f"  {periph} remap {value} {signal} : f1_pins {pin}, ST {sorted(st_pins)}")
+                    print(f"  {periph} remap {value} {signal}: f1_pins {pin}, ST {sorted(st_pins)}")
                     errors += 1
     return errors
 
@@ -132,7 +132,7 @@ def check_adc(package_root):
     for channel, pin in f1_pins.ADC_CHANNEL_PINS.items():
         names = signals.get(pin, set())
         if not any(s.startswith("ADC") and s.endswith(f"_IN{channel}") for s in names):
-            print(f"  ADC IN{channel} : f1_pins {pin}, signaux ST de {pin} : {sorted(names)}")
+            print(f"  ADC IN{channel}: f1_pins {pin}, ST signals of {pin}: {sorted(names)}")
             errors += 1
     return errors
 
@@ -141,13 +141,13 @@ def main():
     roots = {key: fetch(name) for key, name in FILES.items()}
     errors = 0
     for package in ("LQFP64", "LQFP100"):
-        print(f"Brochage {package}")
+        print(f"Pinout {package}")
         errors += check_package(package, roots[package])
-    print("Fonctions alternatives et remaps")
+    print("Alternate functions and remaps")
     errors += check_af(roots["GPIO"], roots["LQFP100"])
-    print("Canaux ADC")
+    print("ADC channels")
     errors += check_adc(roots["LQFP100"])
-    print("OK : tout correspond" if errors == 0 else f"{errors} différence(s)")
+    print("OK: everything matches" if errors == 0 else f"{errors} difference(s)")
     return 1 if errors else 0
 
 

@@ -1,11 +1,11 @@
 {
  "format": "regview-1",
  "meta": {
-  "label": "D\u00c9MO synth\u00e9tique (pas une vraie carte)",
+  "label": "Synthetic DEMO (not a real board)",
   "package": "LQFP64",
   "hse_hz": 8000000.0,
   "synthetic": true,
-  "saved": "2026-11-29T08:55:17"
+  "saved": "2026-11-29T09:08:13"
  },
  "blocks": {
   "0xE0042000": [

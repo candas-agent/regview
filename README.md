@@ -1,11 +1,11 @@
 # regview
 
-Vue graphique, en direct, de la configuration des périphériques d'un STM32F1 lue par SWD,
-même sur une puce protégée en lecture (RDP1) : brochage sur le boîtier, chronogrammes PWM,
-séquences ADC, arbre d'horloge, interruptions, registres bruts.
+Live graphical view of an STM32F1's peripheral configuration, read over SWD, even on a
+read-protected chip (RDP1): pinout drawn on the package, PWM timing diagrams, ADC sequences,
+clock tree, interrupts, raw registers.
 
-Le firmware n'est jamais lu (impossible en RDP1) : seuls les registres des périphériques,
-du cœur et les buffers DMA en SRAM sont lus. Rien n'est écrit dans la puce.
+The firmware itself is never read (impossible in RDP1): only peripheral and core registers and
+the DMA buffers in SRAM are read. Nothing is ever written to the chip.
 
 ## Installation
 
@@ -14,65 +14,66 @@ du cœur et les buffers DMA en SRAM sont lus. Rien n'est écrit dans la puce.
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-## Utilisation
+Any Python 3.9+ works; the PlatformIO one is just convenient.
 
-Sans matériel (démo synthétique animée) :
+## Usage
+
+Without hardware (animated synthetic demo):
 
 ```powershell
 .\.venv\Scripts\python.exe run.py --demo
 ```
 
-Sur une carte, via ST-Link :
+On a board, through an ST-Link:
 
 ```powershell
 .\.venv\Scripts\python.exe run.py --package LQFP100
 ```
 
-Options utiles : `--package LQFP64|LQFP100`, `--hse 8e6` (quartz supposé),
-`--swd-khz 1000`, `--no-probe` (seulement les snapshots), `--once LABEL` (lit une fois,
-enregistre `snapshots/LABEL.json` et quitte).
+Useful options: `--package LQFP64|LQFP100`, `--hse 8e6` (assumed crystal), `--swd-khz 1000`,
+`--no-probe` (saved snapshots only), `--once LABEL` (read once, save `snapshots/LABEL.json`
+and exit).
 
-## Branchement sûr
+## Safe wiring
 
-- **Pas de batterie, moteurs débranchés.** Carte alimentée uniquement par le 3,3 V du ST-Link :
-  les drivers de grille ne sont pas alimentés, donc une PWM restée active ne peut rien faire.
-- SWDIO, SWCLK, GND, 3,3 V. NRST n'est pas nécessaire : la connexion se fait sans reset
-  (`connect_mode=attach`), avec la cible générique `cortex_m` et `auto_unlock` désactivé
-  (pyOCD ne fera jamais d'effacement de masse).
-- En RDP1, la connexion du debugger bloque l'accès à la flash : le firmware peut partir en
-  HardFault juste après. Le bandeau orange l'indique ; la configuration lue est celle du moment.
+- **No battery, motors disconnected.** Power the board from the ST-Link 3.3 V only: the gate
+  drivers are not powered, so a PWM left running cannot do anything.
+- SWDIO, SWCLK, GND, 3.3 V. NRST is not needed: the connection is made without reset
+  (`connect_mode=attach`), with the generic `cortex_m` target and `auto_unlock` disabled
+  (pyOCD never mass-erases the chip).
+- In RDP1, connecting the debugger blocks flash access: the firmware may go to HardFault right
+  after. The orange banner says so; the configuration shown is the one at that moment.
 
-## Comparer deux cartes
+## Comparing two boards
 
-1. Carte A branchée : bouton **Snapshot**, nom par ex. `rct6-carte1`.
-2. Carte B branchée : **Comparer avec** → `rct6-carte1.json`. Les broches qui diffèrent
-   sont entourées en rouge et listées.
+1. Board A connected: **Snapshot** button, name e.g. `rct6-board1`.
+2. Board B connected: **Compare with** → `rct6-board1.json`. Pins that differ are circled in
+   red and listed.
 
-**Comparer avec → Réf. hoverboard-rct6-variant0/1** vérifie le brochage attendu par
-hoverboard-firmware-hack-FOC (`Inc/defines.h`) et indique où est parti un signal manquant
-(ex. « TIM1_CH1 → trouvé sur PE9 »).
+**Compare with → Ref. hoverboard-rct6-variant0/1** checks the pinout expected by
+hoverboard-firmware-hack-FOC (`Inc/defines.h`) and shows where a missing signal went
+(e.g. "TIM1_CH1 → found on PE9").
 
-## Limites
+## Limits
 
-- Une entrée flottante utilisée en GPIO simple (capteurs Hall lus par polling, par exemple)
-  ressemble à une broche libre : seul son niveau qui change la trahit (repère ⟳, colonne
-  « Activité »). Idem pour une sortie basculée dans une interruption (buzzer) : le lien
-  entre le timer et la broche ne se lit pas dans les registres, il se déduit de l'activité.
-  Si le firmware plante à la connexion (RDP1), ces broches cessent de bouger.
-- Les registres qui ont un effet de bord à la lecture ne sont pas lus : ADC_DR, USART_SR/DR,
-  TIM_DMAR. Les valeurs ADC viennent des registres injected et des buffers DMA.
-- La fréquence du quartz HSE ne se lit pas : elle est supposée (`--hse`).
-- Familles prises en charge : STM32F1 haute densité (et GD32F10x, même brochage).
-  GD32F1x0 : à venir.
+- A floating input used as a plain GPIO (Hall sensors read by polling, for example) looks like
+  a free pin: only its level changing gives it away (⟳ mark, "Activity" column). The same goes
+  for an output toggled in an interrupt (buzzer): the link between the timer and the pin is not
+  in the registers, it is deduced from the activity. If the firmware crashes on connection
+  (RDP1), these pins stop moving.
+- Registers with read side effects are not read: ADC_DR, USART_SR/DR, TIM_DMAR. ADC values
+  come from the injected data registers and the DMA buffers.
+- The HSE crystal frequency cannot be read: it is assumed (`--hse`).
+- Supported: STM32F1 high density (and GD32F10x, same pinout). GD32F1x0: planned.
 
-## Fichiers
+## Files
 
-- `regview/stm32f1.py` : quoi lire, et le décodage des registres.
-- `regview/f1_pins.py` : brochages LQFP64/LQFP100, tables de fonctions alternatives et remaps.
-- `regview/probe.py` : lecture SWD (pyOCD) et snapshots JSON.
-- `regview/server.py` : serveur web local et ligne de commande.
-- `web/` : l'interface.
-- `tools/make_references.py`, `tools/make_demo.py` : génèrent les références et la démo.
-- `tools/verify_pins.py` : compare `f1_pins.py` (brochages, remaps, canaux ADC) aux données
-  officielles de ST ([STM32_open_pin_data](https://github.com/STMicroelectronics/STM32_open_pin_data),
-  BSD-3-Clause), téléchargées dans `tools/.pindata/`. À relancer après toute modification des tables.
+- `regview/stm32f1.py`: what to read, and register decoding.
+- `regview/f1_pins.py`: LQFP64/LQFP100 pinouts, alternate function tables and remaps.
+- `regview/probe.py`: SWD reading (pyOCD) and JSON snapshots.
+- `regview/server.py`: local web server and command line.
+- `web/`: the user interface.
+- `tools/make_references.py`, `tools/make_demo.py`: generate the references and the demo.
+- `tools/verify_pins.py`: compares `f1_pins.py` (pinouts, remaps, ADC channels) with ST's
+  official data ([STM32_open_pin_data](https://github.com/STMicroelectronics/STM32_open_pin_data),
+  BSD-3-Clause), downloaded into `tools/.pindata/`. Run it again after any change to the tables.

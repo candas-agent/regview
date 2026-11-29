@@ -120,7 +120,7 @@ ADC_CHANNEL_PINS = {
     0: "PA0", 1: "PA1", 2: "PA2", 3: "PA3", 4: "PA4", 5: "PA5", 6: "PA6", 7: "PA7",
     8: "PB0", 9: "PB1", 10: "PC0", 11: "PC1", 12: "PC2", 13: "PC3", 14: "PC4", 15: "PC5",
 }
-ADC_INTERNAL_CHANNELS = {16: "Température", 17: "Vrefint"}
+ADC_INTERNAL_CHANNELS = {16: "Temperature", 17: "Vrefint"}
 ADC3_CHANNELS = {0, 1, 2, 3, 10, 11, 12, 13}
 
 DAC_PINS = {"DAC_OUT1": "PA4", "DAC_OUT2": "PA5"}
