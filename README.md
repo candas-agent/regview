@@ -73,3 +73,6 @@ hoverboard-firmware-hack-FOC (`Inc/defines.h`) et indique où est parti un signa
 - `regview/server.py` : serveur web local et ligne de commande.
 - `web/` : l'interface.
 - `tools/make_references.py`, `tools/make_demo.py` : génèrent les références et la démo.
+- `tools/verify_pins.py` : compare `f1_pins.py` (brochages, remaps, canaux ADC) aux données
+  officielles de ST ([STM32_open_pin_data](https://github.com/STMicroelectronics/STM32_open_pin_data),
+  BSD-3-Clause), téléchargées dans `tools/.pindata/`. À relancer après toute modification des tables.
