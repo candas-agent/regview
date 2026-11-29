@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>regview</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">regview</div>
+  <label>Source
+    <select id="source"></select>
+  </label>
+  <label>Boîtier
+    <select id="package">
+      <option value="">auto</option>
+      <option>LQFP64</option>
+      <option>LQFP100</option>
+    </select>
+  </label>
+  <label>Comparer avec
+    <select id="compare"><option value="">—</option></select>
+  </label>
+  <button id="pause" title="Suspendre la lecture en direct">⏸ Pause</button>
+  <button id="save" title="Enregistrer un snapshot de la source live">💾 Snapshot</button>
+  <span id="status" class="status"></span>
+</header>
+
+<div id="chipbar" class="chipbar"></div>
+<div id="banners"></div>
+
+<nav id="tabs">
+  <button data-tab="pins" class="active">Brochage</button>
+  <button data-tab="timers">Timers</button>
+  <button data-tab="adc">ADC &amp; DMA</button>
+  <button data-tab="clocks">Horloges</button>
+  <button data-tab="irq">Interruptions &amp; com</button>
+  <button data-tab="raw">Registres bruts</button>
+</nav>
+
+<main>
+  <section id="tab-pins" class="tab active">
+    <div class="pins-layout">
+      <div class="package-wrap"><div id="package-svg"></div></div>
+      <aside>
+        <div id="legend" class="card"></div>
+        <div id="pin-detail" class="card"><p class="muted">Clique sur une broche pour voir son détail.</p></div>
+        <div id="compare-result" class="card hidden"></div>
+      </aside>
+    </div>
+    <div class="card">
+      <h3>Broches utilisées</h3>
+      <label class="inline"><input type="checkbox" id="show-all-pins"> afficher aussi les broches libres</label>
+      <div id="pin-table"></div>
+    </div>
+  </section>
+  <section id="tab-timers" class="tab"></section>
+  <section id="tab-adc" class="tab"></section>
+  <section id="tab-clocks" class="tab"></section>
+  <section id="tab-irq" class="tab"></section>
+  <section id="tab-raw" class="tab"></section>
+</main>
+
+<div id="tooltip" class="tooltip hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+{
+ "name": "Hoverboard RCT6, BOARD_VARIANT 0",
+ "source": "EFeru/hoverboard-firmware-hack-FOC, Inc/defines.h",
+ "pins": [
+  {
+   "pin": "PC6",
+   "expect": "TIM8_CH1",
+   "label": "Gauche phase U haute"
+  },
+  {
+   "pin": "PA7",
+   "expect": "TIM8_CH1N",
+   "label": "Gauche phase U basse"
+  },
+  {
+   "pin": "PC7",
+   "expect": "TIM8_CH2",
+   "label": "Gauche phase V haute"
+  },
+  {
+   "pin": "PB0",
+   "expect": "TIM8_CH2N",
+   "label": "Gauche phase V basse"
+  },
+  {
+   "pin": "PC8",
+   "expect": "TIM8_CH3",
+   "label": "Gauche phase W haute"
+  },
+  {
+   "pin": "PB1",
+   "expect": "TIM8_CH3N",
+   "label": "Gauche phase W basse"
+  },
+  {
+   "pin": "PA8",
+   "expect": "TIM1_CH1",
+   "label": "Droite phase U haute"
+  },
+  {
+   "pin": "PB13",
+   "expect": "TIM1_CH1N",
+   "label": "Droite phase U basse"
+  },
+  {
+   "pin": "PA9",
+   "expect": "TIM1_CH2",
+   "label": "Droite phase V haute"
+  },
+  {
+   "pin": "PB14",
+   "expect": "TIM1_CH2N",
+   "label": "Droite phase V basse"
+  },
+  {
+   "pin": "PA10",
+   "expect": "TIM1_CH3",
+   "label": "Droite phase W haute"
+  },
+  {
+   "pin": "PB15",
+   "expect": "TIM1_CH3N",
+   "label": "Droite phase W basse"
+  },
+  {
+   "pin": "PB5",
+   "expect": "INPUT",
+   "label": "Gauche Hall U"
+  },
+  {
+   "pin": "PB6",
+   "expect": "INPUT",
+   "label": "Gauche Hall V"
+  },
+  {
+   "pin": "PB7",
+   "expect": "INPUT",
+   "label": "Gauche Hall W"
+  },
+  {
+   "pin": "PC10",
+   "expect": "INPUT",
+   "label": "Droite Hall U"
+  },
+  {
+   "pin": "PC11",
+   "expect": "INPUT",
+   "label": "Droite Hall V"
+  },
+  {
+   "pin": "PC12",
+   "expect": "INPUT",
+   "label": "Droite Hall W"
+  },
+  {
+   "pin": "PC0",
+   "expect": "ADC",
+   "label": "Gauche courant DC"
+  },
+  {
+   "pin": "PA0",
+   "expect": "ADC",
+   "label": "Gauche courant U"
+  },
+  {
+   "pin": "PC3",
+   "expect": "ADC",
+   "label": "Gauche courant V"
+  },
+  {
+   "pin": "PC1",
+   "expect": "ADC",
+   "label": "Droite courant DC"
+  },
+  {
+   "pin": "PC4",
+   "expect": "ADC",
+   "label": "Droite courant U"
+  },
+  {
+   "pin": "PC5",
+   "expect": "ADC",
+   "label": "Droite courant V"
+  },
+  {
+   "pin": "PB2",
+   "expect": "GPIO_OUT",
+   "label": "LED"
+  },
+  {
+   "pin": "PC2",
+   "expect": "ADC",
+   "label": "Tension batterie (DC link)"
+  },
+  {
+   "pin": "PA4",
+   "expect": "GPIO_OUT",
+   "label": "Buzzer"
+  },
+  {
+   "pin": "PA5",
+   "expect": "GPIO_OUT",
+   "label": "Maintien alimentation (OFF)"
+  },
+  {
+   "pin": "PA1",
+   "expect": "INPUT",
+   "label": "Bouton marche"
+  },
+  {
+   "pin": "PA12",
+   "expect": "INPUT",
+   "label": "Détection chargeur"
+  },
+  {
+   "pin": "PA2",
+   "expect": "USART2_TX",
+   "label": "Câble gauche TX",
+   "optional": true
+  },
+  {
+   "pin": "PA3",
+   "expect": "USART2_RX",
+   "label": "Câble gauche RX",
+   "optional": true
+  },
+  {
+   "pin": "PB10",
+   "expect": "USART3_TX",
+   "label": "Câble droit TX",
+   "optional": true
+  },
+  {
+   "pin": "PB11",
+   "expect": "USART3_RX",
+   "label": "Câble droit RX",
+   "optional": true
+  }
+ ]
+}
