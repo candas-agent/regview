@@ -93,20 +93,39 @@ class SwdReader:
     """
 
     def __init__(self, probe_id=None, frequency=1_000_000):
+        self.probe_id = probe_id
+        self.frequency = frequency
+        self.session = None
+        try:
+            self.open()
+        except Exception as e:  # keep the server up: each page refresh tries to connect again
+            self.session = None
+            print(f"No connection yet: {e}")
+
+    def open(self):
         from pyocd.core.helpers import ConnectHelper
 
         self.session = ConnectHelper.session_with_chosen_probe(
-            unique_id=probe_id,
+            unique_id=self.probe_id,
             blocking=False,
             target_override="cortex_m",
             connect_mode="attach",
-            frequency=frequency,
+            frequency=self.frequency,
             options={"auto_unlock": False, "resume_on_disconnect": True},
         )
         if self.session is None:
             raise RuntimeError("No debug probe found (is the ST-Link plugged in?)")
         self.session.open()
         self.target = self.session.target
+
+    def reconnect(self):
+        """Opens a new session: after the probe was unplugged, or another board was connected."""
+        try:
+            self.close()
+        except Exception:  # the old session is already broken, nothing to clean up
+            pass
+        self.session = None
+        self.open()
 
     def read_block(self, addr, n_words):
         from pyocd.core.exceptions import TransferError
@@ -117,4 +136,5 @@ class SwdReader:
             return None
 
     def close(self):
-        self.session.close()
+        if self.session is not None:
+            self.session.close()

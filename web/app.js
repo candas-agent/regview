@@ -277,7 +277,8 @@ function chipName(chip) {
   const families = { 0x412: "STM32F1 low density", 0x410: "STM32F1 medium density", 0x414: "STM32F1 high density",
     0x430: "STM32F1 XL", 0x418: "STM32F1 connectivity line", 0x420: "STM32F100" };
   if (chip.dev_id === null) return "unreadable ID";
-  const name = families[chip.dev_id] || `DEV_ID ${hex(chip.dev_id, 3)}`;
+  let name = families[chip.dev_id] || `DEV_ID ${hex(chip.dev_id, 3)}`;
+  if (chip.maker === "GigaDevice") name = name.replace("STM32F1", "GD32F10x");
   return chip.flash_kb ? `${name} · ${chip.flash_kb} KB` : name;
 }
 

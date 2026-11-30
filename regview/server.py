@@ -3,6 +3,7 @@
 import argparse
 import json
 import re
+import socket
 import threading
 import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -28,6 +29,17 @@ class App:
 
     def read_live(self):
         with self.lock:
+            if not hasattr(self.reader, "reconnect"):  # demo source
+                return probe.take_snapshot(self.reader)
+            # A lost USB link raises; a new board on the same probe answers nothing until
+            # the debug port is set up again. Both cases: reconnect once and read again.
+            try:
+                blocks = probe.take_snapshot(self.reader)
+                if any(words is not None for words in blocks.values()):
+                    return blocks
+            except Exception:
+                pass
+            self.reader.reconnect()
             return probe.take_snapshot(self.reader)
 
     def state(self, source, package=None):
@@ -131,6 +143,8 @@ def main():
     parser.add_argument("--swd-khz", type=int, default=1000, help="SWD frequency in kHz")
     parser.add_argument("--once", metavar="LABEL", help="read once, save snapshots/LABEL.json and exit")
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--host", default="127.0.0.1",
+                        help="address to listen on; 0.0.0.0 opens the page to the local network (no password)")
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args()
 
@@ -155,9 +169,14 @@ def main():
         reader.close()
         return
 
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(app))
+    server = ThreadingHTTPServer((args.host, args.port), make_handler(app))
     url = f"http://127.0.0.1:{args.port}/"
     print(f"regview: {url}  (Ctrl+C to stop)")
+    if args.host != "127.0.0.1":
+        # The address other computers use: the one of the interface that reaches the network
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("192.0.2.1", 80))  # no packet is sent, this only picks the route
+            print(f"From the local network: http://{s.getsockname()[0]}:{args.port}/")
     if not args.no_browser:
         webbrowser.open(url)
     try:

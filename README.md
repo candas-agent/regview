@@ -34,6 +34,16 @@ Useful options: `--package LQFP64|LQFP100`, `--hse 8e6` (assumed crystal), `--sw
 `--no-probe` (saved snapshots only), `--once LABEL` (read once, save `snapshots/LABEL.json`
 and exit).
 
+From another computer on the local network (only a browser needed there):
+
+```powershell
+.\.venv\Scripts\python.exe run.py --package LQFP100 --host 0.0.0.0
+```
+
+The console prints the address to open. The page has no password: anyone on the network can view
+it and save snapshots. The first time, Windows asks whether Python may accept connections: allow it
+on private networks only.
+
 ## Safe wiring
 
 - **No battery, motors disconnected.** Power the board from the ST-Link 3.3 V only: the gate
@@ -64,7 +74,11 @@ hoverboard-firmware-hack-FOC (`Inc/defines.h`) and shows where a missing signal 
 - Registers with read side effects are not read: ADC_DR, USART_SR/DR, TIM_DMAR. ADC values
   come from the injected data registers and the DMA buffers.
 - The HSE crystal frequency cannot be read: it is assumed (`--hse`).
-- Supported: STM32F1 high density (and GD32F10x, same pinout). GD32F1x0: planned.
+- Supported: STM32F1 high density and GD32F10x (same pinout). Tested on a read-protected
+  STM32F103VCT6 and a read-protected GD32F103RCT6, both with their stock firmware. A GD32 is
+  recognised by its revision ID (0x13xx). GD32F1x0: planned.
+- PA13/PA14 always show SWDIO/SWCLK: regview itself uses them. Their GPIO setting is still shown,
+  it only matters once the debugger is gone.
 
 ## Files
 

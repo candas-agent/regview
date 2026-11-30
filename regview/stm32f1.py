@@ -16,6 +16,7 @@ from . import f1_pins
 # ---------------------------------------------------------------------------
 
 GPIO_BASE = {"A": 0x40010800, "B": 0x40010C00, "C": 0x40011000, "D": 0x40011400, "E": 0x40011800}
+SWD_PINS = ("PA13", "PA14")
 TIMER_BASE = {
     "TIM1": 0x40012C00, "TIM8": 0x40013400,
     "TIM2": 0x40000000, "TIM3": 0x40000400, "TIM4": 0x40000800, "TIM5": 0x40000C00,
@@ -231,10 +232,13 @@ def _chip(regs):
     cfsr = regs(CFSR)
     hfsr = regs(CFSR + 4)
     active = bits(icsr, 0, 9)
+    rev_id = None if idcode is None else bits(idcode, 16, 16)
     return {
         "idcode": idcode,
         "dev_id": None if idcode is None else bits(idcode, 0, 12),
-        "rev_id": None if idcode is None else bits(idcode, 16, 16),
+        "rev_id": rev_id,
+        # ST revisions are 0x1000..0x2003; GigaDevice GD32F10x chips report 0x13xx (seen: 0x1303, 0x1309)
+        "maker": None if rev_id is None else ("GigaDevice" if rev_id >> 8 == 0x13 else "ST"),
         "flash_kb": flash_kb,
         "read_protected": None if obr is None else bool(bits(obr, 1)),
         "hardware_watchdog": None if obr is None else not bits(obr, 2),  # WDG_SW = 0 -> watchdog always on
@@ -661,6 +665,10 @@ def _pins(regs, package, enabled, remaps, timers, adcs, usarts, exti):
                 pin["note"] = "OSC_OUT"
             pin["functions"] = _pin_functions(pin, adc_users, af_signals, exti_by_pin, enabled)
             pin["special"] = f1_pins.SPECIAL_PINS.get(name)
+            if name in SWD_PINS:
+                # regview reads through SWD, so these pins are in debug use whatever GPIO says
+                pin["functions"].insert(0, {"name": pin["special"], "active": True})
+                pin["note"] = "Used by the debugger: the GPIO setting has no effect while SWD is connected"
         else:
             pin["kind"] = "power" if name.startswith(("V", "NC")) else "system"
         pins.append(pin)
